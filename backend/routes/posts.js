@@ -3,7 +3,6 @@ import Post from "../models/Post.js";
 import auth from "../middleware/auth.js";
 
 const router = express.Router();
-router.use(auth);
 
 const sorts = {
   all: { createdAt: -1 },
@@ -11,7 +10,7 @@ const sorts = {
   commented: { commentCount: -1, createdAt: -1 },
 };
 
-// Feed with pagination: take 6, show 5. A 6th post means there is more.
+// Public feed: take 6, show 5. A 6th post means there is more.
 router.get("/", async (req, res) => {
   const page = Number(req.query.page) || 1;
   const posts = await Post.aggregate([
@@ -23,14 +22,14 @@ router.get("/", async (req, res) => {
   res.json({ posts: posts.slice(0, 5), hasMore: posts.length > 5 });
 });
 
-router.post("/", async (req, res) => {
+router.post("/", auth, async (req, res) => {
   const text = String(req.body.text || "").trim();
   const image = String(req.body.image || "");
   if (!text && !image) return res.status(400).json({ message: "Add text or image" });
   res.json(await Post.create({ username: req.user.username, text, image }));
 });
 
-router.post("/:id/like", async (req, res) => {
+router.post("/:id/like", auth, async (req, res) => {
   const post = await Post.findById(req.params.id);
   if (!post) return res.status(404).json({ message: "Post not found" });
   const name = req.user.username;
@@ -39,7 +38,7 @@ router.post("/:id/like", async (req, res) => {
   res.json(await post.save());
 });
 
-router.post("/:id/comment", async (req, res) => {
+router.post("/:id/comment", auth, async (req, res) => {
   const text = String(req.body.text || "").trim();
   if (!text) return res.status(400).json({ message: "Comment is empty" });
   const post = await Post.findById(req.params.id);

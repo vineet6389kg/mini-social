@@ -9,7 +9,9 @@ function Root() {
     palette: {
       mode,
       primary: { main: "#1a7cff" },
-      ...(mode === "dark" && { background: { default: "#0b0f1c", paper: "#111625" } }),
+      ...(mode === "dark" && {
+        background: { default: "#0b0f1c", paper: "#111625" },
+      }),
     },
     shape: { borderRadius: 12 },
   });
