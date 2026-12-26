@@ -9,6 +9,7 @@ import postRoutes from "./routes/posts.js";
 
 
 
+
 dns.setServers(["8.8.8.8", "1.1.1.1"]); // use Google and Cloudflare DNS
 
 const app = express();
